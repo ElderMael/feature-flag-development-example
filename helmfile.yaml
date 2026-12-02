@@ -6,6 +6,7 @@ releases:
   - name: nginx
     namespace: nginx
     chart: nginx/ingress-nginx
+    version: 4.15.1
 
   - name: ff
     namespace: ff

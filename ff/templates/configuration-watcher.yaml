@@ -11,7 +11,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 rules:
   - apiGroups: [""]
-    resources: ["configmaps", "pods", "services", "endpoints", "secrets"]
+    resources: ["configmaps", "pods", "services", "endpoints"]
     verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -46,7 +46,7 @@ spec:
       serviceAccountName: {{ include "ff.fullname" . }}-configuration-watcher
       containers:
         - name: configuration-watcher
-          image: springcloud/spring-cloud-kubernetes-configuration-watcher:3.1.3
+          image: springcloud/spring-cloud-kubernetes-configuration-watcher:5.1.0
           ports:
             - name: http
               containerPort: 8888
