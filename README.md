@@ -32,13 +32,14 @@ frontend can be run locally with `cd frontend && npm start` on port 5173.
 ## Kubernetes deployment
 
 **Deployment is currently blocked:** the chart requires Spring Cloud
-Kubernetes Configuration Watcher image version 5.1.0, but the upstream
-`springcloud/spring-cloud-kubernetes-configuration-watcher:5.1.0` image has
-not been published to Docker Hub. Do not run `make deploy` or
-`helmfile apply` until a compatible image is available or a local build
-workflow has been approved. The chart is configured to use ingress-nginx
-4.15.1 and serves the API at `eldermael.local`. The frontend image is not
-currently deployed by Helmfile.
+Kubernetes Configuration Watcher version 5.1.0, but upstream no longer
+publishes watcher images. The referenced
+`springcloud/spring-cloud-kubernetes-configuration-watcher:5.1.0` tag does
+not exist. Do not run `make deploy` or `helmfile apply` until a build from
+the upstream `v5.1.0` source tag is approved, published to an accessible
+registry, and pinned in the chart. The chart uses ingress-nginx 4.15.1 and
+serves the API at `eldermael.local`. The frontend image is not currently
+deployed by Helmfile.
 
 The `ff/` chart defaults to `useNewBuild: false`. Both ConfigMap entries in
 `ff/templates/configmap.yaml` must agree when changing the flag. The watcher

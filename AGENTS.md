@@ -37,9 +37,10 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
 - `make deploy` applies `helmfile.yaml` (ingress-nginx and the `ff/` API
   chart), then copies `cli/target/debug/ff` into `~/.local/bin`. Build the
   CLI first and check the kubeconfig context before applying changes.
-  Deployment is currently blocked: the matching watcher image (5.1.0)
-  is not published on Docker Hub. Do not apply the new chart until the
-  image is available or an approved local image build is configured.
+  Deployment is currently blocked: upstream no longer publishes watcher
+  images and the matching 5.1.0 tag does not exist on Docker Hub. Do not
+  apply the chart until an approved build from upstream `v5.1.0` is
+  published to an accessible registry and pinned in the chart.
 - The chart defaults to image `eldermael/ffapi:latest` and ingress host
   `eldermael.local`. Ensure the cluster can access the built image and that
   the host resolves appropriately. The frontend image is built by the
