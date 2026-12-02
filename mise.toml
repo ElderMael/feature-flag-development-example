@@ -1,0 +1,7 @@
+[tools]
+java = "temurin-22.0.2+9"
+node = "22.16.0"
+rust = "1.85.1"
+helm = "3.19.5"
+helmfile = "1.8.6"
+kubectl = "1.33.13"
