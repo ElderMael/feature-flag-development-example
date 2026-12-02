@@ -24,8 +24,9 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
 - Frontend tests: `cd frontend && npm test` (Vitest).
 - CLI: `cd cli && cargo build && cargo test`.
 - Docker images and CLI: `make build` from the repository root. This builds
-  both Docker images and the Rust CLI; it does not run Gradle/npm directly on
-  the host.
+  the API, frontend, and watcher images plus the Rust CLI. The upstream
+  watcher source is pinned to the `v5.1.0` release commit in
+  `watcher/Dockerfile`; `make build-watcher` builds only that image.
 
 ## Run and Deploy
 
@@ -36,19 +37,19 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
   operation may need cluster access and appropriate configuration.
 - `make deploy` applies `helmfile.yaml` (ingress-nginx and the `ff/` API
   chart), then copies `cli/target/debug/ff` into `~/.local/bin`. Build the
-  CLI first and check the kubeconfig context before applying changes.
-  Deployment is currently blocked: upstream no longer publishes watcher
-  images and the matching 5.1.0 tag does not exist on Docker Hub. Do not
-  apply the chart until an approved build from upstream `v5.1.0` is
-  published to an accessible registry and pinned in the chart.
+  CLI and watcher image first and check the kubeconfig context before
+  applying changes. Docker Desktop Kubernetes can use the local watcher
+  image. For other clusters, publish the image to an accessible registry
+  and override `watcher.image.repository` and `watcher.image.tag`.
 - The chart defaults to image `eldermael/ffapi:latest` and ingress host
   `eldermael.local`. Ensure the cluster can access the built image and that
   the host resolves appropriately. The frontend image is built by the
   Makefile but is not deployed by the current Helmfile.
-- The `ff/` chart specifies Spring Cloud Kubernetes Configuration Watcher
-  version 5.1.0. Once available, it watches the labeled `api` ConfigMap in `ff`
-  namespace and refreshes the API via its management port 8081. That port
-  is not routed through the ingress. The controller uses `@RefreshScope`.
+- The `ff/` chart uses the locally built Spring Cloud Kubernetes
+  Configuration Watcher 5.1.0. It watches the labeled `api` ConfigMap in
+  the `ff` namespace and refreshes the API via management port 8081.
+  That port is not routed through the ingress. The controller uses
+  `@RefreshScope`.
 - To check live reload, POST `/submit-build` through the ingress with host
   `eldermael.local`. `useNewBuild: false` returns `SUCCESS`; `true` returns
   `PENDING`. Update both keys in `ff/templates/configmap.yaml` when changing
