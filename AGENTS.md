@@ -6,7 +6,7 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
 ## Tooling
 
 - Run `mise trust` (if prompted), then `mise install` at the repository root.
-  `mise.toml` pins Java 22, Node.js, Rust, Helm, Helmfile, and kubectl.
+  `mise.toml` pins Java 27, Node.js 26, Rust, Helm, Helmfile, and kubectl.
 - Use the Gradle wrapper (`api/gradlew`); do not install Gradle separately.
   Install frontend dependencies with `npm ci` in `frontend/`.
 - Docker and a working Docker daemon are required by the Makefile image
@@ -19,9 +19,9 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
 
 ## Build and Test
 
-- API: `cd api && ./gradlew build` (Java 22).
+- API: `cd api && ./gradlew build` (Java 27, Gradle 9.9.3).
 - Frontend: `cd frontend && npm ci && npm run build`.
-- Frontend tests: `cd frontend && CI=true npm test -- --watch=false`.
+- Frontend tests: `cd frontend && npm test` (Vitest).
 - CLI: `cd cli && cargo build && cargo test`.
 - Docker images and CLI: `make build` from the repository root. This builds
   both Docker images and the Rust CLI; it does not run Gradle/npm directly on
@@ -29,7 +29,7 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
 
 ## Run and Deploy
 
-- Frontend development server: `cd frontend && npm start` (port 3000).
+- Frontend development server: `cd frontend && npm start` (port 5173).
 - CLI example: `cd cli && cargo run -- --name example`.
 - API: `cd api && ./gradlew bootRun` (port 8080; management on 8081). The API
   reads Kubernetes ConfigMap configuration in the `ff` namespace; local
@@ -37,12 +37,15 @@ frontend (`frontend/`), a Rust CLI (`cli/`), and a Helm chart (`ff/`).
 - `make deploy` applies `helmfile.yaml` (ingress-nginx and the `ff/` API
   chart), then copies `cli/target/debug/ff` into `~/.local/bin`. Build the
   CLI first and check the kubeconfig context before applying changes.
+  Deployment is currently blocked: the matching watcher image (5.1.0)
+  is not published on Docker Hub. Do not apply the new chart until the
+  image is available or an approved local image build is configured.
 - The chart defaults to image `eldermael/ffapi:latest` and ingress host
   `eldermael.local`. Ensure the cluster can access the built image and that
   the host resolves appropriately. The frontend image is built by the
   Makefile but is not deployed by the current Helmfile.
-- The `ff/` chart deploys a Spring Cloud Kubernetes Configuration Watcher
-  (version 3.1.3). It watches the labeled `api` ConfigMap in the `ff`
+- The `ff/` chart specifies Spring Cloud Kubernetes Configuration Watcher
+  version 5.1.0. Once available, it watches the labeled `api` ConfigMap in `ff`
   namespace and refreshes the API via its management port 8081. That port
   is not routed through the ingress. The controller uses `@RefreshScope`.
 - To check live reload, POST `/submit-build` through the ingress with host
