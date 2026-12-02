@@ -3,11 +3,15 @@ kind: ConfigMap
 metadata:
   name: api
   namespace: {{ .Release.Namespace }}
+  labels:
+    spring.cloud.kubernetes.config: "true"
+  annotations:
+    spring.cloud.kubernetes.configmap.apps: {{ include "ff.fullname" . | quote }}
 data:
-  io.eldermael.ff.example.useNewBuild: "true"
+  io.eldermael.ff.example.useNewBuild: "false"
   application.yaml: |
     io:
       eldermael:
         ff:
           example:
-            useNewBuild: true
+            useNewBuild: false

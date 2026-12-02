@@ -2,6 +2,13 @@ driverClassName: "org.sqlite.JDBC"
 url: "jdbc:sqlite:memory:myDb?cache=shared"
 username: "sa"
 password: "sa"
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,refresh
 ---
 logging:
   level:
