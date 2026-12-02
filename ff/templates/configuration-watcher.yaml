@@ -46,7 +46,8 @@ spec:
       serviceAccountName: {{ include "ff.fullname" . }}-configuration-watcher
       containers:
         - name: configuration-watcher
-          image: springcloud/spring-cloud-kubernetes-configuration-watcher:5.1.0
+          image: "{{ .Values.watcher.image.repository }}:{{ .Values.watcher.image.tag }}"
+          imagePullPolicy: {{ .Values.watcher.image.pullPolicy }}
           ports:
             - name: http
               containerPort: 8888

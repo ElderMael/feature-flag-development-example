@@ -10,6 +10,12 @@ image:
   # Overrides the image tag whose default is the chart appVersion.
   tag: "latest"
 
+watcher:
+  image:
+    repository: eldermael/ff-configuration-watcher
+    tag: "5.1.0"
+    pullPolicy: IfNotPresent
+
 imagePullSecrets: [ ]
 nameOverride: ""
 fullnameOverride: ""
